@@ -1,0 +1,23 @@
+# Bell notification for every new issue — including the ones auto-filed by our own token.
+#
+# GitHub does not notify you about your OWN actions, and the decoder/report token authenticates as
+# the repo owner, so a token-filed issue never rings the owner's bell. This runs as
+# github-actions[bot] — a DIFFERENT actor — and assigns the issue to the maintainer, which IS a
+# notification event. So the assignment (by the bot) is what lights the bell.
+name: Assign new issues to the maintainer
+
+on:
+  issues:
+    types: [opened]
+
+permissions:
+  issues: write
+
+jobs:
+  assign:
+    runs-on: ubuntu-latest
+    steps:
+      - name: Assign to karonte84
+        env:
+          GH_TOKEN: ${{ github.token }}
+        run: gh issue edit "${{ github.event.issue.number }}" --repo "${{ github.repository }}" --add-assignee karonte84
